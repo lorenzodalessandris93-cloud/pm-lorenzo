@@ -79,7 +79,20 @@ create table if not exists public.fatture (
   creato_il         timestamptz not null default now()
 );
 
+-- Attività dei progetti (registro in stile Productive): una riga per ogni
+-- aggiornamento di un incarico, con la voce scelta dal menu a tendina.
+create table if not exists public.attivita (
+  id             text primary key,
+  user_id        uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  incarico_id    text not null default '',            -- l'incarico (progetto) a cui appartiene
+  attivita       text not null default '',            -- voce scelta dal menu a tendina
+  aggiornamento  text not null default '',
+  data_inizio    date,
+  creato_il      timestamptz not null default now()
+);
+
 create index if not exists incarichi_user_idx on public.incarichi(user_id);
+create index if not exists attivita_user_idx  on public.attivita(user_id, incarico_id);
 create index if not exists fatture_user_idx   on public.fatture(user_id, data);
 create index if not exists tasks_user_idx     on public.tasks(user_id);
 create index if not exists tasks_data_idx     on public.tasks(user_id, data);
@@ -95,11 +108,12 @@ alter table public.tasks     enable row level security;
 alter table public.budget    enable row level security;
 alter table public.config    enable row level security;
 alter table public.fatture   enable row level security;
+alter table public.attivita  enable row level security;
 
 do $$
 declare t text;
 begin
-  foreach t in array array['incarichi','tasks','budget','config','fatture'] loop
+  foreach t in array array['incarichi','tasks','budget','config','fatture','attivita'] loop
     execute format('drop policy if exists "proprietario_legge" on public.%I', t);
     execute format('drop policy if exists "proprietario_inserisce" on public.%I', t);
     execute format('drop policy if exists "proprietario_modifica" on public.%I', t);
@@ -112,6 +126,23 @@ begin
   end loop;
 end $$;
 
+-- ---------- 2b. Permessi: l'app può usare le tabelle solo dopo il login ----------
+-- Dal 30 ottobre 2026 Supabase non rende più raggiungibili dall'app le
+-- tabelle nuove: vanno abilitate una per una, altrimenti l'app mostra
+-- "permission denied for table" e resta vuota.
+-- Le abilitiamo solo per chi ha fatto login ("authenticated"); a chi non ha
+-- fatto login ("anon") togliamo tutto. Le policy qui sopra restano il
+-- controllo vero: anche con il login, ognuno vede solo le proprie righe.
+-- "service_role" è il ruolo della chiave segreta: l'app non lo usa mai, serve
+-- solo a eventuali strumenti di amministrazione.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete
+  on table public.incarichi, public.tasks, public.budget, public.config, public.fatture, public.attivita
+  to authenticated, service_role;
+revoke all
+  on table public.incarichi, public.tasks, public.budget, public.config, public.fatture, public.attivita
+  from anon;
+
 -- ---------- 3. Sincronizzazione fra dispositivi ----------
 -- Fa comparire su telefono ciò che scrivi dal PC, senza ricaricare.
 do $$
@@ -121,6 +152,7 @@ begin
   begin execute 'alter publication supabase_realtime add table public.budget';    exception when duplicate_object then null; end;
   begin execute 'alter publication supabase_realtime add table public.config';    exception when duplicate_object then null; end;
   begin execute 'alter publication supabase_realtime add table public.fatture';   exception when duplicate_object then null; end;
+  begin execute 'alter publication supabase_realtime add table public.attivita';  exception when duplicate_object then null; end;
 end $$;
 
 -- ---------- 4. Archivio dei PDF delle fatture ----------

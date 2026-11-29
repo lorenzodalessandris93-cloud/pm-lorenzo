@@ -151,8 +151,8 @@ a{color:var(--accent);text-decoration:none}
 .lavoro:first-child{border-top:none}
 .lavhead{display:grid;grid-template-columns:22px minmax(0,2.1fr) 96px minmax(90px,1fr) 104px 84px;gap:12px;align-items:center;width:100%;padding:13px 2px;text-align:left}
 .lavhead:hover{background:var(--surface-2)}
-.lavtitle{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lavmeta{font-size:11.5px;color:var(--faint)}
+.lavtitle{display:block;font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lavmeta{display:block;font-size:11.5px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .caret{color:var(--faint);transition:transform .15s}
 .caret.open{transform:rotate(90deg)}
 .lavbody{padding:4px 2px 20px 34px;display:flex;flex-direction:column;gap:16px}
@@ -262,6 +262,17 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);flex-shri
 .soglia{height:6px;border-radius:999px;background:var(--surface-3);overflow:hidden}
 .soglia>i{display:block;height:100%;background:var(--accent)}
 .soglia>i.att{background:var(--warn)}.soglia>i.crit{background:var(--danger)}
+/* ---------- attività dei progetti ---------- */
+.ahead{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:13px 2px;text-align:left}
+.ahead:hover{background:var(--surface-2)}
+.abody{padding:2px 2px 18px 34px;display:flex;flex-direction:column;gap:12px}
+.arow{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:12px;align-items:start;padding:11px 0;border-top:.5px solid var(--line)}
+.arow:first-child{border-top:none}
+.adate{font-size:12px;color:var(--faint);padding-top:2px;white-space:nowrap}
+.atitle{font-size:13.5px;font-weight:500}
+.aupd{font-size:12.5px;color:var(--muted);margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere}
+.aact{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:860px){.abody{padding-left:6px}.arow{grid-template-columns:minmax(0,1fr);gap:6px}.aact{justify-content:flex-start}}
 @media (max-width:860px){.fhead{grid-template-columns:22px minmax(0,1fr) 96px}.fhead .hidesm{display:none}.fbody{padding-left:6px}}
 .empty{padding:34px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--muted)}
 .empty .t{font-size:14.5px;color:var(--ink);font-weight:500}
@@ -386,8 +397,23 @@ const I={
 };
 
 /* ============ struttura cartelle ============ */
+/* Ordine: Bandi, Grownnectia, Altri. "Altri" usa la chiave storica 'lorenzo',
+   così i dati già salvati restano dove sono. */
 const FOLDERS=[
-  {key:'lorenzo',nome:'Lorenzo',figli:[{key:'grownnectia',nome:'Grownnectia'},{key:'bandi',nome:'Bandi'}]}
+  {key:'bandi',nome:'Bandi'},
+  {key:'grownnectia',nome:'Grownnectia'},
+  {key:'lorenzo',nome:'Altri'}
+];
+/* Voci del menu a tendina delle attività dei progetti Grownnectia (registro in stile Productive) */
+const ATTIVITA=[
+  'Relazione assessment','TSC','Report validazione','Analisi mercato, competitor, posizionamento','Analisi target',
+  'BMC','Go to market strategy','Brand kit light','Landing','Business Plan','Financial Plan','Pitch deck',
+  'Setup e avvio progetto','Kick-off meeting','Relazione di assessment','TSC: lavoro con il cliente',
+  'Prima call: raccolta dati per il business plan light per bando','Analisi del target','Analisi di mercato',
+  'Validazione con tool AI','Problem Solution Fit: call di validazione','Analisi competitor e posizionamento',
+  'Business plan e financial plan: finalizzazione','Business Model Canvas','Strategia e Go To Market',
+  'Landing MVP: contenuti e CTA','Landing MVP: sviluppo tecnico e test','Landing MVP: pubblicazione',
+  'Pitch: sviluppo','Pitch: revisione con Mantegazzini','Stress test (3 partecipazioni)'
 ];
 const FLAT=(()=>{const o={};FOLDERS.forEach(f=>{o[f.key]={...f,parent:null};(f.figli||[]).forEach(c=>{o[c.key]={...c,parent:f.key}})});return o})();
 const childKeys=k=>(FLAT[k]&&FLAT[k].figli||[]).map(c=>c.key);
@@ -395,7 +421,7 @@ const scope=k=>[k,...childKeys(k)];
 const fname=k=>FLAT[k]?FLAT[k].nome:'—';
 
 /* ============ stato ============ */
-const data={incarichi:[],tasks:[],budget:[],config:[],fatture:[]};
+const data={incarichi:[],tasks:[],budget:[],config:[],fatture:[],attivita:[]};
 let sb=null,user=null,online=navigator.onLine,pronto=false;
 const ui={view:'dashboard',folder:null,open:{},tree:{progetti:true,lorenzo:true},modal:null,form:{},
   cal:{y:new Date().getFullYear(),m:new Date().getMonth(),sel:iso(today())},del:null,toast:null};
@@ -442,7 +468,8 @@ const COLS={
   tasks:{tab:'tasks',date:['data'],map:{titolo:'titolo',cartella:'cartella',data:'data',ore:'ore',priorita:'priorita',fatto:'fatto',tipo:'tipo',incaricoId:'incarico_id',esempio:'esempio'}},
   budget:{tab:'budget',date:['dataInizio','dataFine'],map:{descrizione:'descrizione',tipo:'tipo',importo:'importo',categoria:'categoria',ricorrenza:'ricorrenza',dataInizio:'data_inizio',dataFine:'data_fine',esempio:'esempio'}},
   config:{tab:'config',date:[],map:{saldoIniziale:'saldo_iniziale'}},
-  fatture:{tab:'fatture',date:['data','scadenza','dataPagamento'],map:{tipo:'tipo',numero:'numero',data:'data',controparte:'controparte',pivaControparte:'piva_controparte',descrizione:'descrizione',totale:'totale',scadenza:'scadenza',pagata:'pagata',dataPagamento:'data_pagamento',collegamento:'collegamento',fileRef:'file_ref',fileNome:'file_nome',esempio:'esempio'}}
+  fatture:{tab:'fatture',date:['data','scadenza','dataPagamento'],map:{tipo:'tipo',numero:'numero',data:'data',controparte:'controparte',pivaControparte:'piva_controparte',descrizione:'descrizione',totale:'totale',scadenza:'scadenza',pagata:'pagata',dataPagamento:'data_pagamento',collegamento:'collegamento',fileRef:'file_ref',fileNome:'file_nome',esempio:'esempio'}},
+  attivita:{tab:'attivita',date:['dataInizio'],map:{incaricoId:'incarico_id',attivita:'attivita',aggiornamento:'aggiornamento',dataInizio:'data_inizio'}}
 };
 function toRow(c,id,body){
   const s=COLS[c],r={id:id,user_id:user.id};
@@ -570,7 +597,7 @@ function renderTree(){
   const fAperte=data.fatture.filter(f=>!f.pagata).length;
   h+='<button class="nav'+(ui.view==='piva'?' on':'')+'" data-go="piva">'+I.doc+'P.IVA 03314070602<span class="cnt">'+(fAperte||'')+'</span></button>';
   document.getElementById('navtree').innerHTML=h;
-  const tot=data.incarichi.length+data.tasks.length+data.budget.length+data.fatture.length;
+  const tot=data.incarichi.length+data.tasks.length+data.budget.length+data.fatture.length+data.attivita.length;
   document.getElementById('dbcount').textContent=tot===1?'1 voce':tot+' voci';
   document.getElementById('dbdot').className='dot'+(online?'':' off');
   document.getElementById('dbstate').textContent=online?'Sincronizzato':'Offline';
@@ -684,6 +711,8 @@ function viewCartella(){
      empty('Nessun incarico in questa cartella','Inserisci il primo incarico: importo, date e ore a settimana, il resto lo calcolo io.','<button class="btn primary" data-new="incarico">'+I.plus+'Nuovo incarico</button>');
   h+='</section>';
 
+  if(k==='grownnectia')h+=sezioneAttivita(items);
+
   h+='<section class="card pad col"><div class="cardhead"><h2 class="h2">Gantt delle attività</h2><span class="small">riempimento = ore tracciate</span></div>'+gantt(items)+'</section>';
   return h;
 }
@@ -720,7 +749,8 @@ function lavoro(o){
       ?'<p class="hint">Bando: incasso previsto 6 mesi dopo la fine del lavoro, il '+fD(m.pagamento)+'.</p>'
       :'<p class="hint">Fattura a fine '+m.fin.toLocaleDateString('it-IT',{month:'long',year:'numeric'})+', maturazione a 60 gg il '+fD(m.maturazione)+', incasso il 20 del mese utile: '+fD(m.pagamento)+'.</p>';
     if(ui.del===x.id){
-      h+='<div class="row"><span class="small">Elimino definitivamente questo incarico?</span><button class="btn sm danger" data-del2="'+x.id+'">Sì, elimina</button><button class="btn sm ghost" data-del="">Annulla</button></div>';
+      const na=data.attivita.filter(a=>a.incaricoId===x.id).length;
+      h+='<div class="row"><span class="small">Elimino definitivamente questo incarico'+(na?(na===1?' e la sua attività':' e le sue '+na+' attività'):'')+'?</span><button class="btn sm danger" data-del2="'+x.id+'">Sì, elimina</button><button class="btn sm ghost" data-del="">Annulla</button></div>';
     }else{
       h+='<div class="row">'+
         '<button class="btn sm primary" data-ore="'+x.id+'">Registra ore</button>'+
@@ -733,6 +763,40 @@ function lavoro(o){
   return h+'</li>';
 }
 const f=(k,v,cls)=>'<div class="field"><div class="k">'+esc(k)+'</div><div class="v '+(cls||'')+'">'+esc(v)+'</div></div>';
+
+/* ============ attività dei progetti (Grownnectia, stile Productive) ============ */
+/* attività di un incarico dalla più vecchia alla più recente; a parità di data, in ordine di inserimento */
+const attDi=incId=>data.attivita.filter(a=>a.incaricoId===incId)
+  .sort((a,b)=>String(a.dataInizio||'9999-99-99').localeCompare(String(b.dataInizio||'9999-99-99'))||String(a.id).localeCompare(String(b.id)));
+function sezioneAttivita(items){
+  let h='<section class="card pad col"><div class="cardhead"><div><span class="eyebrow">Avanzamento</span><h2 class="h2" style="margin-top:2px">Attività dei progetti</h2></div>'+
+    '<span class="small">dalla più vecchia alla più recente</span></div>';
+  if(!items.length)return h+empty('Nessun progetto in questa cartella','Appena inserisci un incarico, qui puoi tenere il registro delle sue attività.')+'</section>';
+  return h+'<ul>'+items.map(o=>progettoAttivita(o.x)).join('')+'</ul></section>';
+}
+function progettoAttivita(x){
+  const open=!!ui.open['a_'+x.id],lista=attDi(x.id),ultima=lista[lista.length-1];
+  let h='<li class="lavoro"><button class="ahead" data-aopen="'+x.id+'" aria-expanded="'+open+'">'+
+    '<span class="caret'+(open?' open':'')+'">'+I.caret.replace('class="caret"','')+'</span>'+
+    '<span style="min-width:0"><span class="lavtitle">'+esc(x.titolo)+'</span>'+
+    '<span class="lavmeta">'+(ultima?'Ultima: '+esc(ultima.attivita)+(ultima.dataInizio?' · dal '+fDs(pd(ultima.dataInizio)):''):'Nessuna attività registrata')+'</span></span>'+
+    '<span class="chip neutral">'+(lista.length===1?'1 attività':lista.length+' attività')+'</span>'+
+    '</button>';
+  if(open){
+    h+='<div class="abody">'+
+      (lista.length?'<ol>'+lista.map(rigaAttivita).join('')+'</ol>':'<p class="small">Ancora nessuna attività: aggiungi la prima.</p>')+
+      '<div class="row"><button class="btn sm primary" data-anew="'+x.id+'">'+I.plus+'Aggiungi attività</button></div></div>';
+  }
+  return h+'</li>';
+}
+function rigaAttivita(a){
+  const az=ui.del==='a_'+a.id
+    ?'<span class="small">Elimino questa attività?</span><button class="btn sm danger" data-adel2="'+a.id+'">Sì, elimina</button><button class="btn sm ghost" data-adel="">Annulla</button>'
+    :'<button class="btn sm" data-aedit="'+a.id+'">Modifica</button><button class="btn sm ghost" data-adel="'+a.id+'">Elimina</button>';
+  return '<li class="arow"><span class="adate num">'+(a.dataInizio?fD(pd(a.dataInizio)):'senza data')+'</span>'+
+    '<div style="min-width:0"><div class="atitle">'+esc(a.attivita)+'</div>'+(a.aggiornamento?'<p class="aupd">'+esc(a.aggiornamento)+'</p>':'')+'</div>'+
+    '<div class="aact">'+az+'</div></li>';
+}
 
 /* ============ gantt ============ */
 function gantt(items){
@@ -1254,6 +1318,18 @@ function renderModal(){
       '<div class="f"><label for="m-od">Data</label><input id="m-od" type="date" data-fk="data" value="'+esc(v.data||'')+'"></div>'+
       '<div class="f full"><label for="m-on">Descrizione (facoltativa)</label><input id="m-on" data-fk="titolo" value="'+esc(v.titolo||'')+'" placeholder="Es. Analisi documentale"></div>'+
       '</div><p class="small">La registrazione aggiorna le ore dell\'incarico e compare nel calendario del Time tracking.</p>';
+  }else if(t==='attivita'){
+    const inc=data.incarichi.find(x=>x.id===v.incaricoId)||{};
+    titolo=ui.modal.id?'Modifica attività':'Nuova attività';ok=ui.modal.id?'Salva':'Aggiungi';
+    /* se una voce salvata non è più nell'elenco, resta comunque selezionabile */
+    const voci=v.attivita&&ATTIVITA.indexOf(v.attivita)<0?[v.attivita].concat(ATTIVITA):ATTIVITA;
+    body=(inc.titolo?'<p class="small">'+esc(inc.titolo)+'</p>':'')+
+      '<div class="formgrid">'+
+      '<div class="f full"><label for="m-aa">Attività</label><select id="m-aa" data-fk="attivita"><option value="">Scegli dall\'elenco…</option>'+
+        voci.map(a=>'<option value="'+esc(a)+'"'+(v.attivita===a?' selected':'')+'>'+esc(a)+'</option>').join('')+'</select></div>'+
+      '<div class="f full"><label for="m-au">Aggiornamento</label><textarea id="m-au" rows="4" data-fk="aggiornamento" placeholder="Es. Bozza inviata al cliente, attendo le sue osservazioni">'+esc(v.aggiornamento||'')+'</textarea></div>'+
+      '<div class="f"><label for="m-ad">Data inizio</label><input id="m-ad" type="date" data-fk="dataInizio" value="'+esc(v.dataInizio||'')+'"></div>'+
+      '</div>';
   }
   r.innerHTML='<div class="overlay" data-close="1"><form class="modal" id="mform"><h2 class="h2">'+esc(titolo)+'</h2>'+body+
     '<div class="modalfoot"><button type="button" class="btn ghost" data-close="1">Annulla</button><button type="submit" class="btn primary">'+ok+'</button></div></form></div>';
@@ -1282,7 +1358,7 @@ function paint(){
 
 /* ============ eventi ============ */
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-go],[data-fold],[data-tw],[data-open],[data-new],[data-edit],[data-ore],[data-inc],[data-del],[data-del2],[data-tdel],[data-cal],[data-day],[data-close],[data-clear],[data-anno],[data-cfg],[data-vedit],[data-vdel],[data-fopenrow],[data-fanno],[data-ffilt],[data-fpaga],[data-fedit],[data-fdel],[data-fdel2],[data-fopen]');
+  const t=e.target.closest('[data-go],[data-fold],[data-tw],[data-open],[data-new],[data-edit],[data-ore],[data-inc],[data-del],[data-del2],[data-tdel],[data-cal],[data-day],[data-close],[data-clear],[data-anno],[data-cfg],[data-vedit],[data-vdel],[data-fopenrow],[data-fanno],[data-ffilt],[data-fpaga],[data-fedit],[data-fdel],[data-fdel2],[data-fopen],[data-aopen],[data-anew],[data-aedit],[data-adel],[data-adel2]');
   if(!t)return;
   const d=t.dataset;
   if(d.tw!==undefined){e.stopPropagation();ui.tree[d.tw]=!ui.tree[d.tw];render();return}
@@ -1294,7 +1370,16 @@ document.addEventListener('click',e=>{
   if(d.ore){openModal('ore',d.ore);return}
   if(d.inc){const x=data.incarichi.find(i=>i.id===d.inc);if(x)put('incarichi',x.id,Object.assign(bodyOf(x),{incassato:!x.incassato,dataIncasso:!x.incassato?iso(today()):''}));return}
   if(d.del!==undefined&&d.del2===undefined){ui.del=d.del||null;render();return}
-  if(d.del2){drop('incarichi',d.del2);ui.del=null;return}
+  if(d.del2){
+    const id=d.del2;ui.del=null;
+    /* con l'incarico se ne vanno anche le sue attività (solo se l'incarico è stato davvero eliminato) */
+    drop('incarichi',id).then(()=>{if(!data.incarichi.some(x=>x.id===id))attDi(id).forEach(a=>drop('attivita',a.id))});
+    return}
+  if(d.aopen){const k='a_'+d.aopen;ui.open[k]=!ui.open[k];ui.del=null;render();return}
+  if(d.anew){openModal('attivita',null,d.anew);return}
+  if(d.aedit){openModal('attivita',d.aedit);return}
+  if(d.adel!==undefined&&d.adel2===undefined){ui.del=d.adel?'a_'+d.adel:null;render();return}
+  if(d.adel2){drop('attivita',d.adel2);ui.del=null;return}
   if(d.tdel){drop('tasks',d.tdel);return}
   if(d.cal!==undefined){
     if(d.cal==='0'){const n=new Date();ui.cal.y=n.getFullYear();ui.cal.m=n.getMonth();ui.cal.sel=iso(today())}
@@ -1362,13 +1447,14 @@ document.getElementById('menubtn').addEventListener('click',function(){
   const o=document.body.classList.toggle('menu');this.setAttribute('aria-expanded',String(o));
 });
 
-function openModal(tipo,id){
+function openModal(tipo,id,extra){
   ui.modal={tipo,id:id||null};
   if(tipo==='incarico')ui.form=id?Object.assign({},data.incarichi.find(x=>x.id===id)):{cartella:ui.folder&&!childKeys(ui.folder).length?ui.folder:'grownnectia',oreSettimana:'',importo:''};
   else if(tipo==='task')ui.form=id?Object.assign({},data.tasks.find(x=>x.id===id)):{cartella:ui.folder&&!childKeys(ui.folder).length?ui.folder:'grownnectia',data:ui.view==='tempo'?ui.cal.sel:iso(today()),priorita:'media',ore:''};
   else if(tipo==='voce')ui.form=id?Object.assign({},data.budget.find(x=>x.id===id)):{tipo:'uscita',ricorrenza:'mensile',categoria:'',importo:'',dataInizio:iso(new Date(new Date().getFullYear(),new Date().getMonth(),1))};
   else if(tipo==='cfg')ui.form={saldoIniziale:num(cfg().saldoIniziale)||''};
   else if(tipo==='fattura')ui.form=id?Object.assign({},data.fatture.find(x=>x.id===id)):{tipo:ui.fFilt==='costo'?'costo':'ricavo',data:iso(today()),totale:'',pagata:false,collegamento:''};
+  else if(tipo==='attivita')ui.form=id?Object.assign({},data.attivita.find(x=>x.id===id)):{incaricoId:extra||'',attivita:'',aggiornamento:'',dataInizio:iso(today())};
   else ui.form={ore:'',data:ui.view==='tempo'?ui.cal.sel:iso(today()),titolo:''};
   ui.fileNuovo=null;ui.xmlLetto='';ui.fileMsg='';
   render();
@@ -1423,6 +1509,12 @@ async function submitModal(){
       collegamento:v.collegamento||'',fileRef:fileRef,fileNome:fileNome,esempio:false};
     put('fatture',id,b);syncIncarico(b);
     ui.open['f_'+id]=true;
+  }else if(t==='attivita'){
+    if(!v.attivita){toast('Scegli l\'attività dall\'elenco.');return}
+    if(!v.dataInizio){toast('Indica la data di inizio dell\'attività.');return}
+    put('attivita',ui.modal.id||newId('att'),{incaricoId:v.incaricoId||'',attivita:v.attivita,
+      aggiornamento:String(v.aggiornamento||'').trim(),dataInizio:v.dataInizio});
+    if(v.incaricoId)ui.open['a_'+v.incaricoId]=true;
   }else{
     const inc=data.incarichi.find(x=>x.id===ui.modal.id);if(!inc)return closeModal();
     const ore=num(v.ore);if(!ore){toast('Indica quante ore hai lavorato.');return}

@@ -2,14 +2,20 @@
    PM Lorenzo — configurazione
 
    Incolla qui i due valori che trovi in Supabase:
-   Project Settings  ->  API  ->  "Project URL" e "anon public"
+   - SUPABASE_URL: il "Project URL", del tipo https://abcdefghijkl.supabase.co
+     (pulsante "Connect" in alto nella pagina del progetto; oppure
+     https:// + il Project ID + .supabase.co)
+   - SUPABASE_ANON_KEY: la chiave pubblica, in
+     Project Settings -> API Keys -> "Publishable key" (inizia con
+     sb_publishable_). Nei progetti vecchi si chiamava "anon public".
 
-   La chiave "anon" è pensata per stare dentro una pagina web: da sola
+   La chiave pubblica è pensata per stare dentro una pagina web: da sola
    non dà accesso a niente, perché è il database a decidere chi vede
-   cosa in base al login. La chiave "service_role", invece, non va MAI
-   messa qui né condivisa.
+   cosa in base al login. La chiave segreta ("Secret key", sb_secret_...,
+   nei progetti vecchi "service_role"), invece, non va MAI messa qui né
+   condivisa.
 ------------------------------------------------------------------- */
 window.PM_CONFIG = {
   SUPABASE_URL: "INCOLLA_QUI_IL_PROJECT_URL",
-  SUPABASE_ANON_KEY: "INCOLLA_QUI_LA_CHIAVE_ANON"
+  SUPABASE_ANON_KEY: "INCOLLA_QUI_LA_PUBLISHABLE_KEY"
 };

@@ -8,18 +8,23 @@ parlando di quello che vede nell'app, non del codice.
 ## Com'è fatta
 
 - **PWA statica, nessun passaggio di build.** Tutto sta in `index.html` (CSS e JS
-  in linea, ~1450 righe, JavaScript classico senza framework né moduli).
+  in linea, ~1550 righe, JavaScript classico senza framework né moduli).
 - **Dati:** Supabase (Postgres + login Google + Storage). Il client arriva da CDN
-  (`@supabase/supabase-js@2`); `config.js` contiene URL e chiave `anon`.
+  (`@supabase/supabase-js@2`); `config.js` contiene URL e chiave pubblica
+  (Publishable key `sb_publishable_…`; nei progetti vecchi si chiamava `anon`).
 - **Pubblicazione:** GitHub → Vercel. Ogni merge su `main` va online da solo;
-  ogni branch/PR ha un'anteprima Vercel.
+  ogni branch/PR ha un'anteprima Vercel. Tra le Redirect URLs di Supabase niente
+  jolly generici su `vercel.app` (dirotterebbero il login): solo indirizzi esatti.
 - `sw.js`: service worker, guscio offline. I dati non passano mai dalla cache.
-- `supabase/01-schema.sql`: tabelle, policy RLS (ogni riga ha `user_id`, visibile
-  solo al proprietario), bucket privato `fatture`. È rilanciabile.
+- `supabase/01-schema.sql`: tabelle (compresa `attivita`), permessi GRANT, policy
+  RLS (ogni riga ha `user_id`, visibile solo al proprietario), realtime, bucket
+  privato `fatture`. È rilanciabile.
 
 ## Mappa di index.html
 
 - Regole di incasso: `matDate`, `addMesi`, `pagDate` · cartelle: `FOLDERS`
+- Attività dei progetti Grownnectia: `ATTIVITA` (voci del menu a tendina), `attDi`
+  (ordinamento), `sezioneAttivita` → `progettoAttivita` → `rigaAttivita`
 - Metriche incarico (ore previste/mancanti, ritmo, stato, data pagamento): `M()`
 - Supabase: `COLS` (mappa campi camelCase ↔ colonne snake_case), `toRow`,
   `fromRow`, `refresh`, `put`, `drop`, `watch` (realtime), `boot`, `gate`
@@ -32,8 +37,14 @@ parlando di quello che vede nell'app, non del codice.
 
 ## Regole di business (non cambiarle senza che Lorenzo lo chieda)
 
-- **Cartelle:** Lorenzo → Grownnectia, Bandi. La chiave `cartella` salvata nei
-  dati è `grownnectia`, `bandi` o `lorenzo`.
+- **Cartelle (sezione Progetti), in quest'ordine:** Bandi, Grownnectia, Altri,
+  tutte allo stesso livello. La chiave `cartella` salvata nei dati è `bandi`,
+  `grownnectia` o `lorenzo` (= Altri: la chiave storica resta per non spostare i dati).
+- **Attività dei progetti (solo Grownnectia, stile Productive):** per ogni
+  incarico un registro (tabella `attivita`: voce scelta da `ATTIVITA`,
+  aggiornamento, data inizio), in un menu richiudibile per progetto, dalla più
+  vecchia alla più recente (a parità di data, in ordine di inserimento).
+  Eliminando un incarico si eliminano anche le sue attività.
 - **Data di incasso di un incarico:** Grownnectia e default = fine mese della
   data fine + 60 giorni (maturazione), poi il primo giorno 20 utile.
   Bandi = data fine + 6 mesi.
@@ -58,8 +69,14 @@ parlando di quello che vede nell'app, non del codice.
   `supabase/NN-descrizione.sql` (rilanciabile, `add column if not exists`) e alla
   mappa `COLS`. Non modificare `01-schema.sql` già eseguito. Ricorda a Lorenzo di
   lanciarlo nel SQL Editor di Supabase prima del merge.
+- **Nuove tabelle:** dal 30/10/2026 Supabase non rende più raggiungibili in
+  automatico le tabelle nuove. Oltre a RLS e policy servono i permessi espliciti:
+  `grant select, insert, update, delete on public.<tabella> to authenticated, service_role;`
+  (mai ad `anon`, mai `on all tables in schema public`), altrimenti l'app riceve
+  `permission denied for table` (42501). Aggiungi la tabella anche a `COLS`,
+  a `data` e alla pubblicazione `supabase_realtime`.
 - Non c'è una suite di test: dopo una modifica verifica la sintassi
   (`node --check` sullo script estratto) e controlla i calcoli a mano su un
   caso concreto, riportando i numeri a Lorenzo.
-- **Mai** nel repository: la chiave `service_role`, dati personali o finanziari
+- **Mai** nel repository: la chiave segreta (`sb_secret_…` / `service_role`), dati personali o finanziari
   reali, PDF di fatture, export o backup JSON.

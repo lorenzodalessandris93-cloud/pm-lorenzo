@@ -10,3 +10,6 @@ pm-lorenzo-backup-*.json
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Script con i dati reali da caricare una volta in Supabase
+*dati-iniziali*.sql
