@@ -1,0 +1,12 @@
+# Dati personali: non vanno mai nel repository
+migrazione-dati/
+*.pdf
+*.p7m
+pm-lorenzo-backup-*.json
+.env
+.env.*
+
+# File di sistema
+.DS_Store
+Thumbs.db
+desktop.ini
