@@ -17,5 +17,5 @@
 ------------------------------------------------------------------- */
 window.PM_CONFIG = {
   SUPABASE_URL: "https://fmazkyvznxcqopxjzzjd.supabase.co",
-  SUPABASE_ANON_KEY: "INCOLLA_QUI_LA_PUBLISHABLE_KEY"
+  SUPABASE_ANON_KEY: "sb_publishable_9jWvoV65p3AlpTn0jP9eYg_wP7B7Ewr"
 };
