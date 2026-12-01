@@ -16,6 +16,6 @@
    condivisa.
 ------------------------------------------------------------------- */
 window.PM_CONFIG = {
-  SUPABASE_URL: "INCOLLA_QUI_IL_PROJECT_URL",
+  SUPABASE_URL: "https://fmazkyvznxcqopxjzzjd.supabase.co",
   SUPABASE_ANON_KEY: "INCOLLA_QUI_LA_PUBLISHABLE_KEY"
 };
