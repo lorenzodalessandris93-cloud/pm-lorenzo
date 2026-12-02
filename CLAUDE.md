@@ -25,11 +25,13 @@ parlando di quello che vede nell'app, non del codice.
 ## Mappa di index.html
 
 - Regole di incasso: `matDate`, `addMesi`, `pagDate` · cartelle: `FOLDERS`
-- Progetti Grownnectia: `PERCORSO` (13 fasi con consulente e note; da qui `VOCI`,
+- Progetti Grownnectia: `PERCORSO` (14 macrocategorie dal percorso Grownnectia
+  integrato con il Gantt ORBIT3 rev. 30/11; `chi` serve solo a precompilare il
+  consulente; da qui `VOCI`, dove ogni macrocategoria è anche una voce `macro:true`,
   `voceInfo`, `notaDi`), `CONSULENTI`; `attDi` (ordinamento), `scaduta`,
   `ritardoDi`, `miaAtt`; `progettoRiga` (elenco) → `viewProgetto` (pagina,
-  `ui.inc`) → `rigaAttivita`; `corpoIncarico` (dati e pulsanti dell'incarico,
-  usato anche da `lavoro` per Bandi/Altri)
+  `ui.inc`) → `gruppiAttivita` (per macrocategoria) → `rigaAttivita`;
+  `corpoIncarico` (dati e pulsanti dell'incarico, usato anche da `lavoro` per Bandi/Altri)
 - Metriche incarico (ore previste/mancanti, ritmo, stato, data pagamento): `M()`
 - Supabase: `COLS` (mappa campi camelCase ↔ colonne snake_case), `toRow`,
   `fromRow`, `refresh`, `put`, `drop`, `watch` (realtime), `boot`, `gate`
@@ -50,9 +52,13 @@ parlando di quello che vede nell'app, non del codice.
   pagina con le attività **assegnate a te** (consulente "Lorenzo" o vuoto) e quelle
   **assegnate agli altri consulenti**, più importo, ore e incasso. Ogni attività:
   voce dal `PERCORSO`, consulente (precompilato con quello della fase, modificabile),
-  scadenza, data inizio, completata, aggiornamento; ordine dalla più vecchia alla più
-  recente (a parità di data, per inserimento). Bandi e Altri restano con la riga che
-  si apre.
+  scadenza, data inizio, completata, aggiornamento. Nel menu a tendina le
+  macrocategorie sono selezionabili ("tutta la fase") e **non compaiono nomi di
+  persone** (né nei titoli né nelle note): i nomi stanno solo nel campo consulente.
+  Nella pagina le attività sono divise per macrocategoria nell'ordine del percorso,
+  dentro ognuna dalla più vecchia alla più recente (a parità di data, per
+  inserimento); le voci non più nel percorso finiscono in "Altre attività".
+  Bandi e Altri restano con la riga che si apre.
 - **Scadenze:** un'attività è scaduta se non è completata e la scadenza è prima di
   oggi (il giorno stesso non conta). Il cliente diventa rosso nell'elenco e nella sua
   pagina, e accanto a Grownnectia nel menu compare "N in ritardo".

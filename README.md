@@ -306,13 +306,22 @@ uno si apre la sua pagina, in stile Productive:
 - **Importo, ore e incasso**: i dati dell'incarico con Registra ore, Modifica,
   Segna incassato ed Elimina.
 
-Le attività sono in ordine dalla più vecchia (in alto) alla più recente. Con
-**Aggiungi attività** scegli la voce dal percorso Grownnectia (13 fasi, dal
-supporto strategico allo Stress Test e Pitch Day) e, affiancati, il
-**consulente** e la **scadenza**; poi la data di inizio, l'aggiornamento e la
-casella **Completata**. Scegliendo l'attività, il consulente si compila da solo
-con quello previsto per la fase (lo puoi cambiare o scrivere un nome nuovo) e
-compaiono le note della fase.
+Le attività sono divise per **macrocategoria** (Impostazione & Direzione,
+Supporto strategico, Advisory BP e FP, Validazione, Strategia di marketing,
+Social, ADV, Audit SEO/GEO, Landing page, Fundraising, Costituzione startup,
+Finanza agevolata, Legale, Stress Test e Pitch Day), nell'ordine del percorso;
+dentro ogni macrocategoria dalla più vecchia (in alto) alla più recente.
+
+Con **Aggiungi attività** scegli la voce dal percorso Grownnectia (il percorso
+integrato con il Gantt ORBIT3) e, affiancati, il **consulente** e la
+**scadenza**; poi la data di inizio, l'aggiornamento e la casella
+**Completata**. Nel menu a tendina le **macrocategorie** (in grassetto) si
+possono scegliere anche loro, "tutta la fase", per quando una fase intera è
+affidata a una sola persona; sotto, rientrate, le singole attività. Nel menu
+non compaiono nomi di persone: chi segue cosa lo indichi nel campo consulente,
+che si compila da solo con il consulente previsto (lo puoi cambiare o scrivere
+un nome nuovo). Compaiono anche le note: deliverable, cosa serve dal cliente,
+esclusioni.
 
 **Il rosso.** Se un'attività non completata supera la scadenza, il cliente
 diventa rosso nell'elenco di Grownnectia e nella sua pagina, e accanto a

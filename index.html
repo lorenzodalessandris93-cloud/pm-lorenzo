@@ -280,6 +280,10 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);flex-shri
 .ameta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:12px;color:var(--faint);margin-top:4px}
 .aupd{font-size:12.5px;color:var(--muted);margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere}
 .aact{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.agroup+.agroup{margin-top:6px}
+.agtitle{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding:10px 2px 2px;border-bottom:.5px solid var(--line)}
+.agtitle.late{color:var(--danger-text)}
+option.omacro{font-weight:600}
 @media (max-width:860px){.arow{grid-template-columns:20px minmax(0,1fr)}.aact{grid-column:2;justify-content:flex-start}}
 @media (max-width:860px){.fhead{grid-template-columns:22px minmax(0,1fr) 96px}.fhead .hidesm{display:none}.fbody{padding-left:6px}}
 .empty{padding:34px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--muted)}
@@ -412,70 +416,106 @@ const FOLDERS=[
   {key:'grownnectia',nome:'Grownnectia'},
   {key:'lorenzo',nome:'Altri'}
 ];
-/* Percorso Grownnectia: fasi, consulente di riferimento, note e attività (voci del menu a tendina).
-   Voce semplice = testo; voce con dettagli = {t: attività, chi: consulente se diverso da quello della fase, nota}. */
+/* Percorso Grownnectia, diviso in macrocategorie (dal percorso e dal Gantt ORBIT3 rev. 30/11).
+   Nel menu a tendina la macrocategoria stessa è selezionabile ("tutta la fase") e i nomi delle persone non compaiono:
+   "chi" serve solo a precompilare il campo Consulente. Voce semplice = testo; voce con dettagli = {t, chi, nota}. */
+const LDA="Lorenzo D'Alessandris";
 const PERCORSO=[
-  {fase:'1. Supporto strategico – Lorenzo',chi:'Lorenzo',
-   note:'Lorenzo avrà un ruolo centrale anche nel coordinamento strategico delle diverse figure coinvolte, affinché le attività siano coerenti con gli obiettivi di crescita del progetto.',
-   voci:['Analisi del posizionamento della startup','Definizione delle strategie di crescita','Verifica del modello di business','Supporto strategico e gestionale',
-     'Supporto strategico alla tutela della proprietà intellettuale','Introduzione alle metodologie di growth hacking e agli OKR','Definizione della strategia di fundraising']},
-  {fase:'2. Advisory, Business Plan e Financial Plan – Advisor & marketing',chi:'Advisor',note:'',
-   voci:['Analisi del mercato e dei competitor','Analisi e definizione del modello di business','Analisi della sostenibilità e scalabilità del progetto',
-     {t:'Strategie di go-to-market',chi:'Sara'},'Analisi degli investimenti e del fabbisogno finanziario','Valutazione pre-money','Redazione del Business Plan in italiano',
-     'Elaborazione del Financial Plan in Excel con formule di calcolo',
-     {t:'Elaborazione dei contenuti dell\'Elevator Pitch secondo il modello Kawasaki, con successiva revisione grafica',nota:'Sara per l\'impaginazione.'}]},
-  {fase:'3. Validazione commerciale e di prodotto – Lorenzo + Tool AI',chi:'Lorenzo',
-   note:'Questa è una delle principali differenze rispetto al classico Incubator. Questa attività dovrà essere svolta in stretto raccordo con l\'advisor e Sara per il marketing.',
-   voci:['Mappatura del contesto e delle opportunità','Individuazione dei target di riferimento','Validazione attraverso nostro tool AI con digital twins',
-     'Validazione attraverso interviste, survey fatte fare al cliente, se necessario','Test della soluzione attraverso simulazioni di mercato',
-     'Validazione del product-market fit e del product-channel fit','Validazione del modello di business e dei canali di vendita',
-     'Elaborazione di una strategia commerciale orientata alla vendita','Definizione della roadmap di lancio',
-     'Individuazione degli obiettivi di acquisizione, lead generation e relativi KPI']},
-  {fase:'4. Strategia di marketing – Sara',chi:'Sara',
-   note:'Piano marketing strategico particolarmente strutturato, indicativamente di 60-80 slide (Benedetta passa il template di base, da personalizzare: analisi più ridotta di quelle fatte su altri clienti).',
-   voci:['Analisi e definizione delle buyer personas','Analisi dei canali social organici','Analisi SEO e GEO','Analisi delle opportunità sui canali pubblicitari',
-     'Analisi dell\'email marketing e del database','Analisi di portali di settore ed eventuali altri canali digitali','Strategia di presidio dei singoli canali',
-     'Definizione delle priorità, distinguendo le attività must have e nice to have','Roadmap operativa','Documentazione tecnica integrativa',
-     'Call di presentazione della strategia al cliente']},
-  {fase:'5. Social Media Marketing – Sara',chi:'Sara',
-   note:'Compresi 3 mesi di gestione di 2 canali social, individuati sulla base della strategia. I canali dovranno essere già aperti e attivi. Non sono compresi video e UGC.',
-   voci:['Piano editoriale trimestrale (1 solo)','Produzione dei contenuti','Realizzazione delle creatività per post e stories',
-     'Gestione e pubblicazione dei contenuti, fino a un massimo di 3 pubblicazioni settimanali per canale']},
-  {fase:'6. Campagne ADV – Sara',chi:'Sara',
-   note:'Compresi 3 mesi di gestione di una campagna pubblicitaria su un singolo canale, finalizzata alla lead generation. Esclusi budget pubblicitario, licenze delle piattaforme, produzione di video e UGC. Gli account pubblicitari dovranno essere già configurati.',
-   voci:['Realizzazione delle creatività e dei contenuti pubblicitari','Impostazione del funnel ADV','Configurazione di Google Analytics, Tag Manager ed eventuale Pixel',
-     'Impostazione di un flusso base di marketing automation','Avvio e monitoraggio della campagna']},
-  {fase:'7. Audit SEO/GEO – Sara',chi:'Sara',
-   note:'Da far rientrare al punto 4 della strategia. Compresa l\'attività di analisi, non l\'esecuzione degli interventi tecnici che dovessero emergere, eventualmente quotati a parte.',
-   voci:['Audit tecnico SEO','Analisi delle keyword','Audit GEO per il posizionamento sui motori di ricerca AI conversazionali','Individuazione degli interventi migliorativi']},
-  {fase:'8. Landing page di campagna – Arianna + Sara',chi:'Arianna',
-   note:'Landing page specifica per la lead generation. Non sono compresi eventuali lead magnet o la realizzazione di un template grafico personalizzato.',
-   voci:['Copy','Grafica su template standard','Call to action','Sviluppo in WordPress','Ottimizzazione responsive','Hosting per 6 mesi e dominio']},
-  {fase:'9. Fundraising – Lorenzo',chi:'Lorenzo',note:'',
-   voci:['Definizione della strategia di fundraising',
-     {t:'Supporto nelle eventuali trattative con partner industriali e finanziari introdotti dalla startup',nota:'Se chiedono questo, dimmelo che ci lavoriamo insieme.'},
-     {t:'Eventuali introduzioni a soggetti strategici del network Grownnectia',nota:'Se chiedono questo, dimmelo che ci lavoriamo insieme.'},
-     {t:'Preparazione del percorso di accesso al Pitch Day',nota:'Sono i soliti stress test per poi partecipare successivamente al Pitch Day, che segue Stefania.'}]},
-  {fase:'10. Costituzione della Startup Innovativa – Cardamellis o simile',chi:'Cardamellis',
-   note:'Prima di avviare questa fase dimmelo che seleziono il consulente. Sono esclusi i costi notarili e i diritti camerali.',
-   voci:['Analisi dei requisiti','Verifica della congruità dell\'oggetto sociale','Supporto alla predisposizione dell\'atto costitutivo e alla revisione dello statuto',
-     'Supporto al notaio per l\'iscrizione nella sezione speciale','Analisi dei benefici fiscali']},
-  {fase:'11. Finanza agevolata – Consulente finanza agevolata',chi:'Consulente finanza agevolata',
-   note:'Prima di avviare questa fase dimmelo che seleziono il consulente. L\'attività dovrà essere avviata già nei primi mesi, non appena disponibile una prima versione del Business Plan.',
-   voci:['Individuazione di un bando regionale o Invitalia','Gestione e presentazione della domanda',
-     {t:'Predisposizione da parte di Grownnectia degli eventuali preventivi marketing e software a supporto della domanda',nota:'Qui quando è il momento giusto, coinvolgimi.'}]},
-  {fase:'12. Consulenza legale GDPR, Privacy e AI Act – Michela Belnudo',chi:'Michela Belnudo',
-   note:'Prima di avviare questa fase dimmelo che faccio un passaggio con lei. Primo assessment legale specialistico; non è compresa l\'esecuzione degli interventi di adeguamento.',
-   voci:['Analisi preliminare della compliance GDPR e Privacy','Analisi preliminare della compliance AI Act','Indicazioni e linee guida per gli eventuali adeguamenti normativi']},
-  {fase:'13. Stress Test e Pitch Day – Stefania',chi:'Stefania',note:'',
-   voci:['Preparazione della startup all\'esposizione del pitch','Partecipazione alle sessioni di Stress Test',
-     'Accesso, previo superamento dello Stress Test e selezione, al Pitch Day con investitori e business angel']}
+  {nome:'Impostazione & Direzione',chi:LDA,note:'',voci:[
+    {t:'Kick-off meeting e call conoscitiva',nota:'Richiesto al cliente: partecipazione alla call.'},
+    {t:'Setup e avvio progetto',chi:'Stefania Di Mauro',nota:'Richiesto al cliente: materiali iniziali (studio di fattibilità, brochure, schede pacchetti).'},
+    {t:'Mentorship e coordinamento strategico (1 ora a settimana)',nota:'Attività continuativa per tutto il percorso. Richiesto al cliente: partecipazione agli incontri settimanali.'},
+    {t:'Relazione di assessment',nota:'Deliverable: relazione di assessment. Richiesto al cliente: informazioni e documenti (checklist).'},
+    {t:'Attivazione Masterclass (80 ore di formazione online)',chi:'Stefania Di Mauro',nota:'Deliverable: accesso alla Masterclass. Richiesto al cliente: fruizione dei contenuti formativi.'},
+    {t:'1° call: relazione di assessment',nota:'Da fissare dopo aver ricevuto le informazioni. Richiesto al cliente: partecipazione alla call e feedback.'},
+    {t:'TSC: lavoro con il cliente',nota:'Deliverable: TSC. Richiesto al cliente: partecipazione alla call e feedback.'}]},
+  {nome:'Supporto strategico',chi:LDA,
+   note:'Ruolo centrale anche nel coordinamento strategico delle diverse figure coinvolte, affinché le attività siano coerenti con gli obiettivi di crescita del progetto.',voci:[
+    {t:'Analisi del posizionamento della startup',nota:'Deliverable: analisi del posizionamento. Richiesto al cliente: feedback.'},
+    'Definizione delle strategie di crescita',
+    {t:'Verifica del modello di business',nota:'Richiesto al cliente: feedback.'},
+    'Supporto strategico e gestionale',
+    {t:'Supporto strategico alla tutela della proprietà intellettuale',nota:'Richiesto al cliente: informazioni su marchio e soluzione.'},
+    {t:'Introduzione alle metodologie di growth hacking e agli OKR',nota:'Richiesto al cliente: partecipazione alla call.'}]},
+  {nome:'Advisory, Business Plan e Financial Plan',chi:'Pianosi',note:'',voci:[
+    'Analisi del mercato e dei competitor',
+    {t:'Analisi di mercato',nota:'Deliverable: documento di analisi di mercato. Richiesto al cliente: feedback.'},
+    {t:'Analisi competitor',nota:'Deliverable: documento di analisi competitor. Richiesto al cliente: feedback.'},
+    'Analisi e definizione del modello di business',
+    {t:'Business Model Canvas',nota:'Deliverable: BMC. Richiesto al cliente: partecipazione alla call e feedback.'},
+    'Analisi della sostenibilità e scalabilità del progetto',
+    {t:'Strategie di go-to-market',chi:'Sara Fini',nota:'Deliverable: strategia go to market. Richiesto al cliente: partecipazione alla call e feedback.'},
+    'Analisi degli investimenti e del fabbisogno finanziario',
+    {t:'Valutazione pre-money',nota:'Deliverable: valutazione pre-money. Richiesto al cliente: feedback.'},
+    {t:'Business plan light per il bando',nota:'Deliverable: BP light. Richiesto al cliente: dati economici (checklist BP) e cofinanziamento dei soci.'},
+    {t:'Redazione del Business Plan in italiano',nota:'Deliverable: Business Plan completo. Richiesto al cliente: dati economici e feedback.'},
+    {t:'Elaborazione del Financial Plan in Excel con formule di calcolo',nota:'Deliverable: Financial Plan. Richiesto al cliente: dati economici e feedback.'},
+    {t:'Elaborazione dei contenuti dell\'Elevator Pitch secondo il modello Kawasaki, con successiva revisione grafica',nota:'Deliverable: pitch deck. Richiesto al cliente: feedback. L\'impaginazione grafica è una voce a parte.'},
+    {t:'Pitch: impaginazione grafica',chi:'Sara Fini',nota:'Deliverable: pitch deck impaginato. Richiesto al cliente: feedback.'}]},
+  {nome:'Validazione commerciale e di prodotto',chi:LDA,
+   note:'Una delle principali differenze rispetto al classico Incubator. Da svolgere in stretto raccordo con l\'advisor e con il marketing.',voci:[
+    {t:'Mappatura del contesto e delle opportunità',nota:'Deliverable: documento di analisi del target. Richiesto al cliente: feedback.'},
+    'Individuazione dei target di riferimento',
+    {t:'Validazione attraverso nostro tool AI con digital twins',nota:'Deliverable: report di validazione (tool AI). Richiesto al cliente: partecipazione alla call e feedback.'},
+    {t:'Validazione attraverso interviste, survey fatte fare al cliente, se necessario',nota:'Richiesto al cliente: contatti delle PMI per i colloqui; interviste e survey, se necessarie.'},
+    'Test della soluzione attraverso simulazioni di mercato',
+    'Validazione del product-market fit e del product-channel fit',
+    'Validazione del modello di business e dei canali di vendita',
+    {t:'Elaborazione di una strategia commerciale orientata alla vendita',nota:'Deliverable: strategia commerciale e roadmap di lancio. Richiesto al cliente: partecipazione alla call e feedback.'},
+    'Definizione della roadmap di lancio',
+    'Individuazione degli obiettivi di acquisizione, lead generation e relativi KPI']},
+  {nome:'Strategia di marketing',chi:'Sara Fini',
+   note:'Piano marketing strategico particolarmente strutturato, indicativamente di 60-80 slide, partendo dal template di base da personalizzare (analisi più ridotta di quelle fatte su altri clienti). Comprende l\'audit SEO/GEO. Richiesto al cliente: accesso a canali social, sito e database; feedback.',voci:[
+    'Analisi e definizione delle buyer personas','Analisi dei canali social organici','Analisi SEO e GEO','Analisi delle opportunità sui canali pubblicitari',
+    'Analisi dell\'email marketing e del database','Analisi di portali di settore ed eventuali altri canali digitali','Strategia di presidio dei singoli canali',
+    'Definizione delle priorità, distinguendo le attività must have e nice to have','Roadmap operativa','Documentazione tecnica integrativa',
+    {t:'Call di presentazione della strategia al cliente',nota:'Richiesto al cliente: partecipazione alla call.'}]},
+  {nome:'Social Media Marketing',chi:'Sara Fini',
+   note:'3 mesi di gestione di 2 canali social, scelti in base alla strategia, fino a 3 pubblicazioni settimanali per canale. I canali dovranno essere già aperti e attivi; il cliente approva i contenuti. Non sono compresi video e UGC.',voci:[
+    'Piano editoriale trimestrale (1 solo)','Produzione dei contenuti','Realizzazione delle creatività per post e stories',
+    'Gestione e pubblicazione dei contenuti, fino a un massimo di 3 pubblicazioni settimanali per canale']},
+  {nome:'Campagne ADV',chi:'Sara Fini',
+   note:'3 mesi di gestione di una campagna pubblicitaria su un singolo canale, per la lead generation. Esclusi budget pubblicitario, licenze delle piattaforme, produzione di video e UGC. Gli account pubblicitari dovranno essere già configurati.',voci:[
+    'Realizzazione delle creatività e dei contenuti pubblicitari','Impostazione del funnel ADV','Configurazione di Google Analytics, Tag Manager ed eventuale Pixel',
+    'Impostazione di un flusso base di marketing automation','Avvio e monitoraggio della campagna']},
+  {nome:'Audit SEO/GEO',chi:'Sara Fini',
+   note:'Rientra nella strategia di marketing. Compresa l\'attività di analisi, non l\'esecuzione degli interventi tecnici che dovessero emergere, eventualmente quotati a parte.',voci:[
+    'Audit tecnico SEO','Analisi delle keyword','Audit GEO per il posizionamento sui motori di ricerca AI conversazionali','Individuazione degli interventi migliorativi']},
+  {nome:'Landing page di campagna',chi:'Arianna Fiorani',
+   note:'Landing page specifica per la lead generation. Non sono compresi eventuali lead magnet o la realizzazione di un template grafico personalizzato.',voci:[
+    {t:'Landing page di campagna: copy e CTA',chi:'Sara Fini',nota:'Richiesto al cliente: contenuti (testi e immagini) e feedback.'},
+    {t:'Landing page: grafica su template, sviluppo WordPress, hosting e dominio',nota:'Deliverable: landing page online. Richiesto al cliente: feedback.'},
+    {t:'Copy',chi:'Sara Fini'},'Grafica su template standard',{t:'Call to action',chi:'Sara Fini'},'Sviluppo in WordPress','Ottimizzazione responsive','Hosting per 6 mesi e dominio']},
+  {nome:'Fundraising',chi:LDA,note:'',voci:[
+    {t:'Definizione della strategia di fundraising',nota:'Deliverable: strategia di fundraising. Richiesto al cliente: partecipazione alla call e feedback.'},
+    {t:'Supporto nelle eventuali trattative con partner industriali e finanziari introdotti dalla startup',nota:'Se chiedono questo, dimmelo che ci lavoriamo insieme.'},
+    {t:'Eventuali introduzioni a soggetti strategici del network Grownnectia',nota:'Se chiedono questo, dimmelo che ci lavoriamo insieme.'},
+    {t:'Preparazione del percorso di accesso al Pitch Day',nota:'Sono i soliti stress test per poi partecipare successivamente al Pitch Day. Richiesto al cliente: partecipazione alla call.'},
+    {t:'Pitch: revisione con Mantegazzini',chi:'Pianosi',nota:'Richiesto al cliente: partecipazione alla call.'}]},
+  {nome:'Costituzione della Startup Innovativa',chi:'Consulente costituzione',
+   note:'Prima di avviare questa fase dimmelo che seleziono il consulente. Sono esclusi i costi notarili e i diritti camerali. Richiesto al cliente: dati e documenti dei soci, firma dell\'atto dal notaio.',voci:[
+    'Analisi dei requisiti','Verifica della congruità dell\'oggetto sociale','Supporto alla predisposizione dell\'atto costitutivo e alla revisione dello statuto',
+    'Supporto al notaio per l\'iscrizione nella sezione speciale','Analisi dei benefici fiscali']},
+  {nome:'Finanza agevolata',chi:'Consulente finanza agevolata',
+   note:'Prima di avviare questa fase dimmelo che seleziono il consulente. L\'attività dovrà essere avviata già nei primi mesi, non appena disponibile una prima versione del Business Plan.',voci:[
+    {t:'Finanza agevolata: avvio e scelta del consulente',chi:'Chiara Barbieri'},
+    {t:'Individuazione di un bando regionale o Invitalia',nota:'Richiesto al cliente: documenti per la domanda e cofinanziamento dei soci.'},
+    {t:'Gestione e presentazione della domanda',nota:'Deliverable: domanda di bando inviata.'},
+    {t:'Predisposizione da parte di Grownnectia degli eventuali preventivi marketing e software a supporto della domanda',chi:'Chiara Barbieri',nota:'Qui quando è il momento giusto, coinvolgimi.'}]},
+  {nome:'Consulenza legale GDPR, Privacy e AI Act',chi:'Michela Belnudo',
+   note:'Prima di avviare questa fase dimmelo che faccio un passaggio con lei. Primo assessment legale specialistico; non è compresa l\'esecuzione degli interventi di adeguamento. Richiesto al cliente: informazioni su dati trattati e uso dell\'IA, partecipazione alla call.',voci:[
+    'Analisi preliminare della compliance GDPR e Privacy','Analisi preliminare della compliance AI Act','Indicazioni e linee guida per gli eventuali adeguamenti normativi']},
+  {nome:'Stress Test e Pitch Day',chi:'Stefania Di Mauro',note:'',voci:[
+    'Preparazione della startup all\'esposizione del pitch','Partecipazione alle sessioni di Stress Test',
+    'Accesso, previo superamento dello Stress Test e selezione, al Pitch Day con investitori e business angel']}
 ];
-/* Consulenti proposti nel menu (si può anche scrivere un nome nuovo). "Lorenzo" = attività tue. */
-const CONSULENTI=['Lorenzo','Sara','Arianna','Stefania','Benedetta','Advisor','Michela Belnudo','Cardamellis','Consulente finanza agevolata'];
-const VOCI=PERCORSO.flatMap((p,i)=>p.voci.map(v=>typeof v==='string'?{t:v,chi:p.chi,nota:'',fase:i}:{t:v.t,chi:v.chi||p.chi,nota:v.nota||'',fase:i}));
+/* Consulenti proposti nel menu (si può anche scrivere un nome nuovo). Chi inizia per "Lorenzo" = attività tue. */
+const CONSULENTI=[LDA,'Sara Fini','Arianna Fiorani','Stefania Di Mauro','Pianosi','Chiara Barbieri','Michela Belnudo','Benedetta','Cardamellis','Consulente costituzione','Consulente finanza agevolata'];
+/* ogni macrocategoria è anche una voce selezionabile (macro:true), seguita dalle sue attività */
+const VOCI=PERCORSO.flatMap((p,i)=>[{t:p.nome,chi:p.chi,nota:'',fase:i,macro:true}].concat(
+  p.voci.map(v=>typeof v==='string'?{t:v,chi:p.chi,nota:'',fase:i}:{t:v.t,chi:v.chi||p.chi,nota:v.nota||'',fase:i})));
 const voceInfo=t=>VOCI.find(v=>v.t===t)||null;
-const notaDi=t=>{const v=voceInfo(t);if(!v)return '';const p=PERCORSO[v.fase];return [p.fase+(p.note?' — '+p.note:''),v.nota].filter(Boolean).join(' ')};
+const notaDi=t=>{const v=voceInfo(t);if(!v)return '';const p=PERCORSO[v.fase];return [v.macro?'Tutta la fase «'+p.nome+'».':'',v.nota,p.note].filter(Boolean).join(' ')};
 const FLAT=(()=>{const o={};FOLDERS.forEach(f=>{o[f.key]={...f,parent:null};(f.figli||[]).forEach(c=>{o[c.key]={...c,parent:f.key}})});return o})();
 const childKeys=k=>(FLAT[k]&&FLAT[k].figli||[]).map(c=>c.key);
 const scope=k=>[k,...childKeys(k)];
@@ -859,14 +899,22 @@ function viewProgetto(){
     '</div>';
   h+='<section class="card pad col"><div class="cardhead"><div><span class="eyebrow">Attività</span><h2 class="h2" style="margin-top:2px">Assegnate a te</h2></div>'+
     '<button class="btn primary" data-anew="'+x.id+'">'+I.plus+'Aggiungi attività</button></div>'+
-    (mie.length?'<ul>'+mie.map(a=>rigaAttivita(a,false)).join('')+'</ul>'
+    (mie.length?gruppiAttivita(mie,false)
       :empty('Nessuna attività assegnata a te','Aggiungi un\'attività scegliendola dal percorso Grownnectia, poi assegnala a te o a un altro consulente con la sua scadenza.'))+'</section>';
   h+='<section class="card pad col"><div class="cardhead"><div><span class="eyebrow">Attività</span><h2 class="h2" style="margin-top:2px">Assegnate agli altri consulenti</h2></div>'+
     '<span class="small">dalla più vecchia alla più recente</span></div>'+
-    (altri.length?'<ul>'+altri.map(a=>rigaAttivita(a,true)).join('')+'</ul>':'<p class="small">Nessuna attività assegnata ad altri consulenti.</p>')+'</section>';
+    (altri.length?gruppiAttivita(altri,true):'<p class="small">Nessuna attività assegnata ad altri consulenti.</p>')+'</section>';
   h+='<section class="card pad col"><div class="cardhead"><div><span class="eyebrow">Incarico</span><h2 class="h2" style="margin-top:2px">Importo, ore e incasso</h2></div>'+statoChip(m)+'</div>'+
     corpoIncarico(x,m)+'</section>';
   return h;
+}
+/* attività divise per macrocategoria, nell'ordine del percorso; dentro ognuna dalla più vecchia alla più recente */
+function gruppiAttivita(lista,conChi){
+  const g=[];
+  lista.forEach(a=>{const v=voceInfo(a.attivita),k=v?v.fase:PERCORSO.length;let x=g.find(y=>y.k===k);if(!x){x={k:k,a:[]};g.push(x)}x.a.push(a)});
+  g.sort((p,q)=>p.k-q.k);
+  return g.map(x=>'<div class="agroup"><div class="agtitle'+(x.a.some(scaduta)?' late':'')+'">'+esc(x.k<PERCORSO.length?PERCORSO[x.k].nome:'Altre attività')+'</div>'+
+    '<ul>'+x.a.map(a=>rigaAttivita(a,conChi)).join('')+'</ul></div>').join('');
 }
 function rigaAttivita(a,conChi){
   const late=scaduta(a),info=voceInfo(a.attivita);
@@ -883,7 +931,7 @@ function rigaAttivita(a,conChi){
       :'<span>scadenza '+fD(pd(a.scadenza))+'</span>';
   }
   const meta=(conChi&&a.consulente?'<span class="chip neutral">'+esc(a.consulente)+'</span>':'')+
-    (info?'<span>fase '+(info.fase+1)+'</span>':'')+
+    (info&&info.macro?'<span class="chip neutral">tutta la fase</span>':'')+
     (a.dataInizio?'<span>dal '+fD(pd(a.dataInizio))+'</span>':'')+sc+
     (a.fatta?'<span class="chip ok">completata</span>':'');
   return '<li class="arow'+(late?' late':'')+(a.fatta?' done':'')+'">'+
@@ -1416,14 +1464,16 @@ function renderModal(){
   }else if(t==='attivita'){
     const inc=data.incarichi.find(x=>x.id===v.incaricoId)||{};
     titolo=ui.modal.id?'Modifica attività':'Nuova attività';ok=ui.modal.id?'Salva':'Aggiungi';
-    const opt=a=>'<option value="'+esc(a)+'"'+(v.attivita===a?' selected':'')+'>'+esc(a)+'</option>';
+    /* macrocategoria = voce selezionabile ("tutta la fase"); le sue attività sono rientrate sotto */
+    const opt=(a,macro)=>'<option'+(macro?' class="omacro"':'')+' value="'+esc(a)+'"'+(v.attivita===a?' selected':'')+'>'+
+      (macro?esc(a)+' — tutta la fase':'\u00a0\u00a0\u00a0\u00a0'+esc(a))+'</option>';
     /* se una voce salvata non è più nel percorso, resta comunque selezionabile */
-    const vecchia=v.attivita&&!voceInfo(v.attivita)?'<optgroup label="Voce non più nel percorso">'+opt(v.attivita)+'</optgroup>':'';
+    const vecchia=v.attivita&&!voceInfo(v.attivita)?'<option value="'+esc(v.attivita)+'" selected>'+esc(v.attivita)+' (voce non più nel percorso)</option>':'';
     const nota=notaDi(v.attivita);
     body=(inc.titolo?'<p class="small">'+esc(inc.titolo)+'</p>':'')+
       '<div class="formgrid">'+
       '<div class="f full"><label for="m-aa">Attività</label><select id="m-aa" data-fk="attivita"><option value="">Scegli dal percorso Grownnectia…</option>'+vecchia+
-        PERCORSO.map(p=>'<optgroup label="'+esc(p.fase)+'">'+p.voci.map(q=>opt(typeof q==='string'?q:q.t)).join('')+'</optgroup>').join('')+'</select></div>'+
+        PERCORSO.map(p=>opt(p.nome,true)+p.voci.map(q=>opt(typeof q==='string'?q:q.t,false)).join('')).join('')+'</select></div>'+
       '<p class="hint f full" id="m-anota"'+(nota?'':' hidden')+'>'+esc(nota)+'</p>'+
       '<div class="f"><label for="m-ac">Consulente</label><input id="m-ac" list="m-consulenti" data-fk="consulente" value="'+esc(v.consulente||'')+'" placeholder="Scegli o scrivi un nome" autocomplete="off">'+
         '<datalist id="m-consulenti">'+CONSULENTI.map(c=>'<option value="'+esc(c)+'"></option>').join('')+'</datalist></div>'+

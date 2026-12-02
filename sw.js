@@ -5,7 +5,7 @@
    aggiornati. Quando pubblichi una modifica, alza il numero di VERSIONE:
    il vecchio guscio viene buttato e l'app si aggiorna da sola. */
 
-const VERSIONE = 'pm-lorenzo-v4';
+const VERSIONE = 'pm-lorenzo-v5';
 const GUSCIO = [
   './',
   './index.html',
