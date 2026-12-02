@@ -24,6 +24,7 @@ copia-incolla. Dopo, gli aggiornamenti sono questione di minuti.
 | `sw.js` | Fa aprire l'app anche senza rete |
 | `icons/` | Le icone per telefono, tablet e scheda del browser |
 | `supabase/01-schema.sql` | Crea le tabelle (comprese le attività dei progetti), i permessi, le regole di sicurezza e lo spazio privato per i PDF delle fatture |
+| `supabase/02-attivita-consulenti-scadenze.sql` | Aggiunge alle attività consulente, scadenza e "completata" |
 | `CLAUDE.md` | Le istruzioni che Claude Code legge a ogni sessione: com'è fatta l'app e le tue regole di calcolo |
 | `.gitignore` | Impedisce che dati personali, PDF e backup finiscano per errore su GitHub |
 
@@ -70,6 +71,9 @@ chi ha fatto login. Non c'è nessun server tuo da mantenere.
    ti avvisa che la query contiene operazioni "distruttive", conferma: sono i
    `drop policy if exists` che permettono di rilanciare il file senza danni.
    Deve comparire il messaggio "Struttura creata…".
+   Poi, con un'altra **New query**, fai lo stesso con
+   `supabase/02-attivita-consulenti-scadenze.sql`: deve comparire "Attività
+   aggiornate…".
 5. Prendi i due valori che servono al passo 2:
    - **Project URL**, del tipo `https://abcdefghijkl.supabase.co`: lo trovi
      premendo **Connect** in alto nella pagina del progetto. In alternativa è
@@ -206,8 +210,9 @@ Questa è la parte più noiosa, ma si fa una volta sola.
 3. In fondo deve comparire una tabellina con `incarichi 10`, `voci_budget 37`,
    `task 6`, `fatture 1`, `config 1`.
 4. Ricarica l'app: trovi incarichi, budget, task e fatture come nell'app su
-   Claude, con lo stesso piano di cassa. In **Progetti** le cartelle sono
-   **Bandi**, **Grownnectia** e **Altri** (la vecchia cartella Lorenzo).
+   Claude, con lo stesso piano di cassa. Nel menu a sinistra trovi **Bandi** e
+   **Grownnectia** come voci separate (la vecchia cartella Lorenzo si chiama
+   **Altri** e compare solo se contiene incarichi).
 5. Il PDF della fattura n. 1 (Ls business solutions) non passa da solo: in
    **P.IVA 03314070602** apri la fattura, **Modifica**, trascina
    `migrazione-dati/fatture-pdf/IT03314070602_6FPIP.pdf` e **Salva**.
@@ -292,18 +297,32 @@ le decisioni fiscali fa fede il tuo commercialista.
 
 ## Le attività dei progetti Grownnectia
 
-In **Progetti → Grownnectia**, sotto gli incarichi, trovi **Attività dei
-progetti**: un registro in stile Productive, con un menu richiudibile per ogni
-progetto. Chiuso, ti dice quante attività ci sono e qual è l'ultima; aperto, le
-mostra dalla più vecchia (in alto) alla più recente. Con **Aggiungi attività**
-scegli la voce dall'elenco (Kick-off meeting, Relazione di assessment, Business
-Model Canvas, Pitch…), scrivi l'aggiornamento e la data di inizio. Ogni attività
-si può modificare o eliminare. Se elimini un incarico se ne vanno anche le sue
-attività: l'app te lo dice prima di confermare.
+In **Grownnectia** (menu a sinistra) trovi l'elenco dei progetti. Cliccandone
+uno si apre la sua pagina, in stile Productive:
 
-Le voci dell'elenco stanno in un punto solo del codice: per aggiungerne,
-toglierne o rinominarne una basta chiederlo a Claude Code. Le attività già
-registrate con una voce tolta dall'elenco restano dove sono.
+- **Assegnate a te**: le tue attività su quel progetto;
+- **Assegnate agli altri consulenti**: quelle di Sara, Arianna, Stefania e degli
+  altri, con il nome del consulente accanto;
+- **Importo, ore e incasso**: i dati dell'incarico con Registra ore, Modifica,
+  Segna incassato ed Elimina.
+
+Le attività sono in ordine dalla più vecchia (in alto) alla più recente. Con
+**Aggiungi attività** scegli la voce dal percorso Grownnectia (13 fasi, dal
+supporto strategico allo Stress Test e Pitch Day) e, affiancati, il
+**consulente** e la **scadenza**; poi la data di inizio, l'aggiornamento e la
+casella **Completata**. Scegliendo l'attività, il consulente si compila da solo
+con quello previsto per la fase (lo puoi cambiare o scrivere un nome nuovo) e
+compaiono le note della fase.
+
+**Il rosso.** Se un'attività non completata supera la scadenza, il cliente
+diventa rosso nell'elenco di Grownnectia e nella sua pagina, e accanto a
+Grownnectia nel menu compare "N in ritardo". Il giorno stesso della scadenza
+non è ancora ritardo. Spuntando **Completata** il rosso sparisce.
+
+Se elimini un incarico se ne vanno anche le sue attività: l'app te lo dice
+prima di confermare. Le voci del percorso e l'elenco dei consulenti stanno in
+un punto solo del codice: per cambiarli basta chiederlo a Claude Code. Le
+attività già registrate con una voce tolta dal percorso restano dove sono.
 
 ---
 
@@ -422,6 +441,10 @@ accesso.
 
 **"Lettura non riuscita" con il nome `attivita`** — il database è stato creato
 con una versione precedente dello schema: rilancia `01-schema.sql`.
+
+**"Salvataggio non riuscito" con `consulente`, `scadenza` o `fatta`** — manca
+l'ultimo aggiornamento del database: lancia
+`supabase/02-attivita-consulenti-scadenze.sql`.
 
 **"permission denied for table …"** — mancano i permessi che Supabase richiede
 dal 30 ottobre 2026: rilancia `01-schema.sql`, si può rilanciare senza danni.

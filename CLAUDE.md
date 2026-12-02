@@ -18,13 +18,18 @@ parlando di quello che vede nell'app, non del codice.
 - `sw.js`: service worker, guscio offline. I dati non passano mai dalla cache.
 - `supabase/01-schema.sql`: tabelle (compresa `attivita`), permessi GRANT, policy
   RLS (ogni riga ha `user_id`, visibile solo al proprietario), realtime, bucket
-  privato `fatture`. È rilanciabile.
+  privato `fatture`. È rilanciabile. `02-attivita-consulenti-scadenze.sql` aggiunge
+  ad `attivita` le colonne `consulente`, `scadenza`, `fatta` (già lanciato su Supabase
+  solo quando Lorenzo lo conferma).
 
 ## Mappa di index.html
 
 - Regole di incasso: `matDate`, `addMesi`, `pagDate` · cartelle: `FOLDERS`
-- Attività dei progetti Grownnectia: `ATTIVITA` (voci del menu a tendina), `attDi`
-  (ordinamento), `sezioneAttivita` → `progettoAttivita` → `rigaAttivita`
+- Progetti Grownnectia: `PERCORSO` (13 fasi con consulente e note; da qui `VOCI`,
+  `voceInfo`, `notaDi`), `CONSULENTI`; `attDi` (ordinamento), `scaduta`,
+  `ritardoDi`, `miaAtt`; `progettoRiga` (elenco) → `viewProgetto` (pagina,
+  `ui.inc`) → `rigaAttivita`; `corpoIncarico` (dati e pulsanti dell'incarico,
+  usato anche da `lavoro` per Bandi/Altri)
 - Metriche incarico (ore previste/mancanti, ritmo, stato, data pagamento): `M()`
 - Supabase: `COLS` (mappa campi camelCase ↔ colonne snake_case), `toRow`,
   `fromRow`, `refresh`, `put`, `drop`, `watch` (realtime), `boot`, `gate`
@@ -37,13 +42,20 @@ parlando di quello che vede nell'app, non del codice.
 
 ## Regole di business (non cambiarle senza che Lorenzo lo chieda)
 
-- **Cartelle (sezione Progetti), in quest'ordine:** Bandi, Grownnectia, Altri,
-  tutte allo stesso livello. La chiave `cartella` salvata nei dati è `bandi`,
-  `grownnectia` o `lorenzo` (= Altri: la chiave storica resta per non spostare i dati).
-- **Attività dei progetti (solo Grownnectia, stile Productive):** per ogni
-  incarico un registro (tabella `attivita`: voce scelta da `ATTIVITA`,
-  aggiornamento, data inizio), in un menu richiudibile per progetto, dalla più
-  vecchia alla più recente (a parità di data, in ordine di inserimento).
+- **Menu laterale:** niente voce "Progetti". **Bandi** e **Grownnectia** sono voci
+  a sé, in quest'ordine; **Altri** compare solo se contiene incarichi. La chiave
+  `cartella` salvata nei dati è `bandi`, `grownnectia` o `lorenzo` (= Altri: la
+  chiave storica resta per non spostare i dati).
+- **Progetti Grownnectia (stile Productive):** cliccando un progetto si apre la sua
+  pagina con le attività **assegnate a te** (consulente "Lorenzo" o vuoto) e quelle
+  **assegnate agli altri consulenti**, più importo, ore e incasso. Ogni attività:
+  voce dal `PERCORSO`, consulente (precompilato con quello della fase, modificabile),
+  scadenza, data inizio, completata, aggiornamento; ordine dalla più vecchia alla più
+  recente (a parità di data, per inserimento). Bandi e Altri restano con la riga che
+  si apre.
+- **Scadenze:** un'attività è scaduta se non è completata e la scadenza è prima di
+  oggi (il giorno stesso non conta). Il cliente diventa rosso nell'elenco e nella sua
+  pagina, e accanto a Grownnectia nel menu compare "N in ritardo".
   Eliminando un incarico si eliminano anche le sue attività.
 - **Data di incasso di un incarico:** Grownnectia e default = fine mese della
   data fine + 60 giorni (maturazione), poi il primo giorno 20 utile.
